@@ -45,9 +45,14 @@ AI_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:1.5b npm run agent -- "Analyze this text
 
 # OpenAI-compatible cloud API
 AI_PROVIDER=cloud CLOUD_API_KEY=your-key CLOUD_MODEL=gpt-4o-mini npm run agent -- "Analyze this text: MCP makes tools discoverable."
+
+# Check provider connectivity without starting an MCP session
+npm run agent:check
 ```
 
-See [`.env.example`](.env.example) and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud. Restrict model-visible tools with AI_ALLOWED_TOOLS=analyze_text,greet; an empty value exposes all discovered tools.
+The runtime validates provider URLs, bounds provider response payloads, rejects malformed tool-call arguments, and emits structured logs without prompts, tool arguments, or credentials. Agent limits are bounded in code. The provider diagnostic command probes the selected model endpoint.
+
+See .env.example and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud. Restrict model-visible tools with AI_ALLOWED_TOOLS=analyze_text,greet; an empty value exposes all discovered tools.
 
 ## Connect from an MCP client
 

@@ -32,9 +32,11 @@
 ## Phase 5 — Production readiness
 - [ ] Choose stdio or Streamable HTTP intentionally
 - [ ] Add authentication and authorization where applicable
-- [ ] Add timeouts, cancellation, and rate limits
-- [ ] Add structured logs and observability
-- [ ] Threat-model prompt injection and untrusted tool output
+- [x] Add bounded provider timeouts and agent execution limits
+- [ ] Add cancellation and rate limits
+- [x] Add structured logs and basic provider diagnostics
+- [x] Add tool allowlisting and reject malformed model tool arguments
+- [ ] Complete threat-model for prompt injection and untrusted tool output
 - [ ] Require approval for destructive actions
 - [ ] Document deployment and recovery
 

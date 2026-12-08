@@ -61,3 +61,14 @@ OllamaProvider         OpenAICompatibleProvider
 ## Provider compatibility
 
 The cloud adapter targets the OpenAI Chat Completions request/response shape at `<base-url>/chat/completions`; it is not the newer Responses API. Ollama uses `/api/chat`. Both adapters normalize tool calls into the same internal message format so the agent loop is provider-independent.
+
+## Operational controls
+
+- Provider base URLs must be absolute HTTP(S) URLs without embedded credentials, query strings, or fragments.
+- Provider response bodies are capped at two million characters.
+- Malformed and non-object model tool arguments are discarded before they can reach the agent.
+- AI_ALLOWED_TOOLS restricts which discovered tools are advertised to the model.
+- AI_MAX_STEPS and AI_MAX_TOOL_RESULT_CHARS tune bounded agent execution.
+- Structured agent events contain timestamps, event type, step, and tool name only; prompts, tool arguments, and credentials are excluded.
+- npm run agent:check probes the selected provider without connecting to MCP.
+- The agent loop is dependency-injected and tested independently from the MCP transport.
