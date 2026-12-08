@@ -75,3 +75,10 @@ test("sends cloud chat-completion requests with bearer auth and normalizes tool 
     globalThis.fetch = originalFetch;
   }
 });
+
+test("validates provider base URLs", () => {
+  assert.throws(() => readProviderEnvironment({ OLLAMA_BASE_URL: "file:///tmp/model" }), /http or https/);
+  assert.throws(() => readProviderEnvironment({ OLLAMA_BASE_URL: "http://user:pass@localhost:11434" }), /credentials/);
+  assert.throws(() => readProviderEnvironment({ AI_PROVIDER: "cloud", CLOUD_API_KEY: "x", CLOUD_API_BASE_URL: "https://api.test/v1?token=x" }), /query parameters/);
+  assert.equal(readProviderEnvironment({ OLLAMA_BASE_URL: "http://localhost:11434/" }).baseUrl, "http://localhost:11434");
+});

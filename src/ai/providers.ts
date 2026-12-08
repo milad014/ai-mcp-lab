@@ -171,6 +171,14 @@ export interface ProviderEnvironment {
   timeoutMs: number;
 }
 
+function validateBaseUrl(value: string, variableName: string): string {
+  let parsed: URL;
+  try { parsed = new URL(value); } catch { throw new Error(variableName + " must be a valid absolute URL"); }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error(variableName + " must use http or https");
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error(variableName + " must not contain credentials, query parameters, or a fragment");
+  return value.replace(/\/+$/u, "");
+}
+
 export function readProviderEnvironment(env: NodeJS.ProcessEnv = process.env): ProviderEnvironment {
   const provider = (env.AI_PROVIDER ?? "ollama").toLowerCase();
   if (provider !== "ollama" && provider !== "cloud") {
@@ -182,12 +190,12 @@ export function readProviderEnvironment(env: NodeJS.ProcessEnv = process.env): P
   }
   return provider === "ollama" ? {
     provider,
-    baseUrl: env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434",
+    baseUrl: validateBaseUrl(env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434", "OLLAMA_BASE_URL"),
     model: env.OLLAMA_MODEL ?? "qwen2.5:1.5b",
     timeoutMs,
   } : {
     provider,
-    baseUrl: env.CLOUD_API_BASE_URL ?? "https://api.openai.com/v1",
+    baseUrl: validateBaseUrl(env.CLOUD_API_BASE_URL ?? "https://api.openai.com/v1", "CLOUD_API_BASE_URL"),
     model: env.CLOUD_MODEL ?? "gpt-4o-mini",
     apiKey: env.CLOUD_API_KEY,
     timeoutMs,
