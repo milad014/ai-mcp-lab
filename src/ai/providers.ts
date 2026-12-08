@@ -46,13 +46,18 @@ function parseToolCalls(value: unknown): ChatMessage["tool_calls"] {
     if (!item || typeof item !== "object") return [];
     const call = item as Record<string, unknown>;
     const fn = call.function as Record<string, unknown> | undefined;
-    if (!fn || typeof fn.name !== "string") return [];
+    if (!fn || typeof fn.name !== "string" || !fn.name.trim()) return [];
     const args = fn.arguments;
-    return [{
-      id: typeof call.id === "string" ? call.id : `ollama-call-${index + 1}`,
-      type: "function",
-      function: { name: fn.name, arguments: typeof args === "string" ? args : JSON.stringify(args ?? {}) },
-    }];
+    let normalized: string;
+    if (typeof args === "string") {
+      try {
+        const parsed = JSON.parse(args) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return [];
+        normalized = JSON.stringify(parsed);
+      } catch { return []; }
+    } else if (args && typeof args === "object" && !Array.isArray(args)) normalized = JSON.stringify(args);
+    else normalized = "{}";
+    return [{ id: typeof call.id === "string" && call.id ? call.id : "ollama-call-" + (index + 1), type: "function", function: { name: fn.name, arguments: normalized } }];
   });
 }
 

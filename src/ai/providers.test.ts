@@ -89,3 +89,16 @@ test("rejects oversized provider responses", async () => {
   try { await assert.rejects(() => createModelProvider({}).chat({ messages: [{ role: "user", content: "hi" }], tools: [] }), /exceeded.*character limit/); }
   finally { globalThis.fetch = originalFetch; }
 });
+
+test("drops malformed and non-object tool arguments", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({ message: { content: "", tool_calls: [
+    { function: { name: "bad", arguments: "{oops" } },
+    { function: { name: "array", arguments: "[1,2]" } },
+    { function: { name: "good", arguments: { name: "Mili" } } },
+  ] } }), { status: 200 })) as typeof fetch;
+  try {
+    const response = await createModelProvider({}).chat({ messages: [{ role: "user", content: "hi" }], tools: [] });
+    assert.deepEqual(response.message.tool_calls?.map((call) => call.function.name), ["good"]);
+  } finally { globalThis.fetch = originalFetch; }
+});
