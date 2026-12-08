@@ -7,11 +7,11 @@
 - [ ] Learn Tools vs Resources vs Prompts
 
 ## Phase 2 — Build useful servers
-- [ ] Create tools with Zod validation
-- [ ] Return structured content and useful errors
-- [ ] Expose resources with stable URIs
-- [ ] Add reusable prompt templates
-- [ ] Test tool logic
+- [x] Create tools with Zod validation
+- [x] Return structured content and useful errors
+- [x] Expose resources with stable URIs
+- [x] Add reusable prompt templates
+- [x] Test tool logic
 
 ## Phase 3 — Clients and AI agents
 - [ ] Connect to a local MCP server
