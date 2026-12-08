@@ -16,15 +16,17 @@
 ## Phase 3 — Clients and AI agents
 - [x] Connect to a local MCP server
 - [x] Discover tools dynamically
-- [ ] Build a small agent loop with tool calling
-- [ ] Handle multiple tool calls and failures
+- [x] Build a small agent loop with tool calling
+- [x] Handle multiple tool calls and failures
 - [ ] Compare direct API tool calling with MCP
+- [x] Add interchangeable Ollama and OpenAI-compatible cloud providers
 
 ## Phase 4 — Real integrations
 - [ ] Build a GitHub read-only server
 - [ ] Build a local-files search server with strict path boundaries
 - [ ] Integrate a task or ticket system
-- [ ] Connect a local model through an agent runtime
+- [x] Connect a local model through an agent runtime (Ollama)
+- [x] Add an OpenAI-compatible cloud model adapter
 - [ ] Build a Telegram assistant backed by approved MCP tools
 
 ## Phase 5 — Production readiness

@@ -34,6 +34,21 @@ npm start
 | Resource | `lab://learning/mcp-basics` | Read-only context with a stable URI |
 | Prompt | `review_code` | Reusable prompt with validated arguments |
 
+## Hybrid AI agent (Ollama + Cloud)
+
+The project includes a provider-independent agent loop. It discovers MCP tools, asks the selected model which tools to call, executes those calls through the MCP client, and returns results to the model.
+
+```bash
+# Local Ollama (default)
+ollama pull qwen2.5:1.5b
+AI_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:1.5b npm run agent -- "Analyze this text: MCP makes tools discoverable."
+
+# OpenAI-compatible cloud API
+AI_PROVIDER=cloud CLOUD_API_KEY=your-key CLOUD_MODEL=gpt-4o-mini npm run agent -- "Analyze this text: MCP makes tools discoverable."
+```
+
+See [`.env.example`](.env.example) and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud.
+
 ## Connect from an MCP client
 
 Example `mcpServers` entry (adjust the absolute path for your machine):
@@ -52,7 +67,7 @@ Example `mcpServers` entry (adjust the absolute path for your machine):
 ## Safety notes
 
 - Tool inputs are validated and bounded; `analyze_text` accepts at most 50,000 characters.
-- This starter has no filesystem, shell, network, or credential access.
+- The MCP learning server itself has no filesystem or shell tools. The optional AI agent makes outbound requests only to the explicitly selected model provider.
 - Treat tool output and resource content as untrusted data in downstream agents.
 - Add authorization and explicit human approval before introducing tools that modify external state.
 
