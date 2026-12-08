@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "tsx --test src/**/*.test.ts",
     "client:demo": "npm run build && node dist/client.js",
-    "agent": "npm run build && node dist/agent.js"
+    "agent": "npm run build && node dist/agent.js",
+    "agent:check": "npm run build && node dist/agent.js --check-provider"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
