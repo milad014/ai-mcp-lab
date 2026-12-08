@@ -3,6 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { createModelProvider, type AgentTool } from "./ai/providers.js";
 import { runAgentLoop } from "./agent/loop.js";
+import { ConsoleAgentLogger } from "./agent/logger.js";
 async function main() {
   const question = process.argv.slice(2).join(" ").trim();
   if (!question) throw new Error('Usage: npm run agent -- "Ask your assistant something"');
@@ -21,12 +22,13 @@ async function main() {
     if (unknown.length) throw new Error("AI_ALLOWED_TOOLS contains unknown tools: " + unknown.join(", "));
     console.log("AI provider: " + provider.name);
     console.log("MCP tools discovered: " + (tools.map((tool) => tool.name).join(", ") || "none"));
+    const logger = new ConsoleAgentLogger();
     const result = await runAgentLoop({
       provider, tools, question,
       maxSteps: Number(process.env.AI_MAX_STEPS ?? 8),
       maxToolResultChars: Number(process.env.AI_MAX_TOOL_RESULT_CHARS ?? 12000),
       callTool: (name, args) => client.callTool({ name, arguments: args }),
-      onEvent: (event) => { if (event.type === "tool_start") console.log("[tool] " + event.toolName); },
+      onEvent: (event) => logger.log(event),
     });
     console.log("\n" + result.answer);
   } finally { await client.close(); }
