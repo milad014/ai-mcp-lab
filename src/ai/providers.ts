@@ -62,6 +62,8 @@ async function requestJson(url: string, init: RequestInit, timeoutMs: number): P
   try {
     const response = await fetch(url, { ...init, signal: controller.signal });
     const body = await response.text();
+    const maxResponseChars = 2000000;
+    if (body.length > maxResponseChars) throw new Error("Model provider response exceeded the configured character limit");
     let parsed: unknown;
     try { parsed = body ? JSON.parse(body) : {}; } catch { parsed = { raw: body.slice(0, 500) }; }
     if (!response.ok) {

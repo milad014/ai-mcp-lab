@@ -82,3 +82,10 @@ test("validates provider base URLs", () => {
   assert.throws(() => readProviderEnvironment({ AI_PROVIDER: "cloud", CLOUD_API_KEY: "x", CLOUD_API_BASE_URL: "https://api.test/v1?token=x" }), /query parameters/);
   assert.equal(readProviderEnvironment({ OLLAMA_BASE_URL: "http://localhost:11434/" }).baseUrl, "http://localhost:11434");
 });
+
+test("rejects oversized provider responses", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response("x".repeat(2000001), { status: 200 })) as typeof fetch;
+  try { await assert.rejects(() => createModelProvider({}).chat({ messages: [{ role: "user", content: "hi" }], tools: [] }), /exceeded.*character limit/); }
+  finally { globalThis.fetch = originalFetch; }
+});
