@@ -14,8 +14,8 @@
 - [x] Test tool logic
 
 ## Phase 3 — Clients and AI agents
-- [ ] Connect to a local MCP server
-- [ ] Discover tools dynamically
+- [x] Connect to a local MCP server
+- [x] Discover tools dynamically
 - [ ] Build a small agent loop with tool calling
 - [ ] Handle multiple tool calls and failures
 - [ ] Compare direct API tool calling with MCP

@@ -1,6 +1,6 @@
 {
   "name": "ai-mcp-lab",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": false,
   "type": "module",
   "description": "A practical AI and Model Context Protocol learning lab",
@@ -13,7 +13,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/**/*.test.ts"
+    "test": "tsx --test src/**/*.test.ts",
+    "client:demo": "npm run build && node dist/client.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

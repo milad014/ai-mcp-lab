@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { analyzeText, buildReviewPrompt } from "./core.js";
 
-const server = new McpServer({ name: "ai-mcp-lab", version: "1.1.0" });
+const server = new McpServer({ name: "ai-mcp-lab", version: "1.2.0" });
 
 server.registerTool(
   "greet",
