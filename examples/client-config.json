@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ai-mcp-lab": {
+      "command": "node",
+      "args": ["./dist/index.js"]
+    }
+  }
+}
