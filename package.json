@@ -16,7 +16,8 @@
     "test": "tsx --test src/**/*.test.ts",
     "client:demo": "npm run build && node dist/client.js",
     "agent": "npm run build && node dist/agent.js",
-    "agent:check": "npm run build && node dist/agent.js --check-provider"
+    "agent:check": "npm run build && node dist/agent.js --check-provider",
+    "compare": "npm run build && node dist/compare.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

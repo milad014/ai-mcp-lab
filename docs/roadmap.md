@@ -18,7 +18,7 @@
 - [x] Discover tools dynamically
 - [x] Build a small agent loop with tool calling
 - [x] Handle multiple tool calls and failures
-- [ ] Compare direct API tool calling with MCP
+- [x] Compare direct function calling with MCP tool calling (reproducible CLI demo)
 - [x] Add interchangeable Ollama and OpenAI-compatible cloud providers
 
 ## Phase 4 — Real integrations

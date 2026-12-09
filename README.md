@@ -46,6 +46,9 @@ AI_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:1.5b npm run agent -- "Analyze this text
 # OpenAI-compatible cloud API
 AI_PROVIDER=cloud CLOUD_API_KEY=your-key CLOUD_MODEL=gpt-4o-mini npm run agent -- "Analyze this text: MCP makes tools discoverable."
 
+# Compare direct function calls with MCP (two model runs)
+npm run compare -- "Count the words in: MCP connects apps to tools."
+
 # Check provider connectivity without starting an MCP session
 npm run agent:check
 ```
