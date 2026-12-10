@@ -21,6 +21,7 @@ export interface ChatRequest {
   messages: ChatMessage[];
   tools: AgentTool[];
   temperature?: number;
+  signal?: AbortSignal;
 }
 
 export interface ChatResponse {
@@ -61,9 +62,12 @@ function parseToolCalls(value: unknown): ChatMessage["tool_calls"] {
   });
 }
 
-async function requestJson(url: string, init: RequestInit, timeoutMs: number): Promise<Record<string, unknown>> {
+async function requestJson(url: string, init: RequestInit, timeoutMs: number, signal?: AbortSignal): Promise<Record<string, unknown>> {
+  if (signal?.aborted) throw new Error("Operation cancelled");
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromCaller = () => controller.abort(signal?.reason);
+  signal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timeout = setTimeout(() => controller.abort(new Error("Provider request timed out")), timeoutMs);
   try {
     const response = await fetch(url, { ...init, signal: controller.signal });
     const body = await response.text();
@@ -78,12 +82,12 @@ async function requestJson(url: string, init: RequestInit, timeoutMs: number): P
     if (!parsed || typeof parsed !== "object") throw new Error("Model provider returned an invalid JSON response");
     return parsed as Record<string, unknown>;
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new Error(`Model provider request timed out after ${timeoutMs}ms`);
-    }
+    if (signal?.aborted) throw new Error("Operation cancelled");
+    if (error instanceof Error && error.name === "AbortError") throw new Error(`Model provider request timed out after ${timeoutMs}ms`);
     throw error;
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
   }
 }
 
@@ -111,7 +115,7 @@ export class OllamaProvider implements ModelProvider {
         })),
         options: request.temperature === undefined ? undefined : { temperature: request.temperature },
       }),
-    }, this.config.timeoutMs);
+    }, this.config.timeoutMs, request.signal);
 
     const message = payload.message as Record<string, unknown> | undefined;
     if (!message) throw new Error("Ollama response did not contain a message");
@@ -149,7 +153,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
         tool_choice: "auto",
         temperature: request.temperature,
       }),
-    }, this.config.timeoutMs);
+    }, this.config.timeoutMs, request.signal);
 
     const choices = payload.choices as Array<Record<string, unknown>> | undefined;
     const choice = choices?.[0];

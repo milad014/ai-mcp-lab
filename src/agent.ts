@@ -9,6 +9,10 @@ async function main() {
   const question = process.argv.slice(2).join(" ").trim();
   if (!question) throw new Error('Usage: npm run agent -- "Ask your assistant something"');
   const provider = createModelProvider();
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  process.once("SIGINT", cancel);
+  process.once("SIGTERM", cancel);
   if (process.argv[2] === "--check-provider") {
     const diagnostic = await diagnoseProvider(provider);
     console.log(JSON.stringify(diagnostic, null, 2));
@@ -34,10 +38,12 @@ async function main() {
       provider, tools, question,
       maxSteps: Number(process.env.AI_MAX_STEPS ?? 8),
       maxToolResultChars: Number(process.env.AI_MAX_TOOL_RESULT_CHARS ?? 12000),
+      maxToolCalls: Number(process.env.AI_MAX_TOOL_CALLS ?? 20),
+      signal: controller.signal,
       callTool: (name, args) => client.callTool({ name, arguments: args }),
       onEvent: (event) => logger.log(event),
     });
     console.log("\n" + result.answer);
-  } finally { await client.close(); }
+  } finally { process.removeListener("SIGINT", cancel); process.removeListener("SIGTERM", cancel); await client.close(); }
 }
 main().catch((error: unknown) => { console.error("Agent failed:", error instanceof Error ? error.message : error); process.exitCode = 1; });

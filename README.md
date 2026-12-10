@@ -53,7 +53,7 @@ npm run compare -- "Count the words in: MCP connects apps to tools."
 npm run agent:check
 ```
 
-The runtime validates provider URLs, bounds provider response payloads, rejects malformed tool-call arguments, and emits structured logs without prompts, tool arguments, or credentials. Agent limits are bounded in code. The provider diagnostic command probes the selected model endpoint.
+The runtime validates provider URLs, bounds provider response payloads, rejects malformed tool-call arguments, and emits structured logs without prompts, tool arguments, or credentials. Agent limits are bounded in code; SIGINT/SIGTERM cancels active provider requests, and AI_MAX_TOOL_CALLS caps tool invocations per run. The provider diagnostic command probes the selected model endpoint.
 
 See .env.example and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud. Restrict model-visible tools with AI_ALLOWED_TOOLS=analyze_text,greet; an empty value exposes all discovered tools.
 

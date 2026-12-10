@@ -1,6 +1,6 @@
 import type { AgentTool, ChatMessage, ModelProvider } from "../ai/providers.js";
 export interface AgentLoopEvent { type: "model_request" | "tool_start" | "tool_success" | "tool_error" | "final_answer"; step: number; toolName?: string; detail?: string; }
-export interface AgentLoopOptions { provider: ModelProvider; tools: AgentTool[]; question: string; callTool: (name: string, args: Record<string, unknown>) => Promise<unknown>; maxSteps?: number; maxToolResultChars?: number; onEvent?: (event: AgentLoopEvent) => void; }
+export interface AgentLoopOptions { provider: ModelProvider; tools: AgentTool[]; question: string; callTool: (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>; maxToolCalls?: number; signal?: AbortSignal; maxSteps?: number; maxToolResultChars?: number; onEvent?: (event: AgentLoopEvent) => void; }
 export interface AgentLoopResult { answer: string; steps: number; toolCalls: number; }
 export function serializeToolResult(result: unknown, maxChars: number): string {
   let serialized: string;
@@ -10,6 +10,8 @@ export function serializeToolResult(result: unknown, maxChars: number): string {
 export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoopResult> {
   const maxSteps = options.maxSteps ?? 8;
   const maxChars = options.maxToolResultChars ?? 12000;
+  const maxToolCalls = options.maxToolCalls ?? 20;
+  if (!Number.isInteger(maxToolCalls) || maxToolCalls < 1 || maxToolCalls > 100) throw new Error("maxToolCalls must be an integer between 1 and 100");
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 30) throw new Error("maxSteps must be an integer between 1 and 30");
   if (!Number.isInteger(maxChars) || maxChars < 100 || maxChars > 100000) throw new Error("maxToolResultChars must be an integer between 100 and 100000");
   const allowed = new Set(options.tools.map((tool) => tool.name));
@@ -19,8 +21,10 @@ export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoop
   ];
   let toolCalls = 0;
   for (let step = 1; step <= maxSteps; step += 1) {
+    if (options.signal?.aborted) throw new Error("Agent operation cancelled");
     options.onEvent?.({ type: "model_request", step });
-    const response = await options.provider.chat({ messages, tools: options.tools });
+    const response = await options.provider.chat({ messages, tools: options.tools, signal: options.signal });
+    if (options.signal?.aborted) throw new Error("Agent operation cancelled");
     messages.push(response.message);
     const calls = response.message.tool_calls ?? [];
     if (!calls.length) {
@@ -29,6 +33,8 @@ export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoop
       return { answer, steps: step, toolCalls };
     }
     for (const call of calls) {
+      if (options.signal?.aborted) throw new Error("Agent operation cancelled");
+      if (toolCalls >= maxToolCalls) throw new Error("Agent stopped after reaching the per-run tool-call rate limit (" + maxToolCalls + ")");
       toolCalls += 1;
       const name = call.function.name;
       if (!allowed.has(name)) {
@@ -48,7 +54,8 @@ export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoop
       }
       options.onEvent?.({ type: "tool_start", step, toolName: name });
       try {
-        const result = await options.callTool(name, args as Record<string, unknown>);
+        const result = await options.callTool(name, args as Record<string, unknown>, options.signal);
+        if (options.signal?.aborted) throw new Error("Agent operation cancelled");
         messages.push({ role: "tool", tool_call_id: call.id, content: serializeToolResult(result, maxChars) });
         options.onEvent?.({ type: "tool_success", step, toolName: name });
       } catch (error) {

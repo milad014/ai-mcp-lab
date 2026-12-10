@@ -72,3 +72,11 @@ The cloud adapter targets the OpenAI Chat Completions request/response shape at 
 - Structured agent events contain timestamps, event type, step, and tool name only; prompts, tool arguments, and credentials are excluded.
 - npm run agent:check probes the selected provider without connecting to MCP.
 - The agent loop is dependency-injected and tested independently from the MCP transport.
+
+
+## Cancellation and tool-call budgets
+
+- The CLI listens for `SIGINT` and `SIGTERM` and aborts the active model-provider HTTP request through `AbortSignal`. Provider timeouts remain an independent upper bound.
+- The agent checks cancellation between model turns and before/after tool execution. An already-running MCP tool call may not be interruptible by the current SDK adapter; tools should therefore remain bounded and implement their own cancellation/timeouts before being used for long-running work.
+- `AI_MAX_TOOL_CALLS` sets a per-agent-run tool invocation budget (default 20, allowed range 1–100). The loop rejects an additional call before dispatching it. This is a per-run quota, not a distributed or time-window rate limiter; a future shared service deployment needs a centralized rate limiter.
+- The agent also validates `AI_MAX_STEPS` and `AI_MAX_TOOL_RESULT_CHARS`; all limits are enforced in the loop, not trusted from environment values alone.

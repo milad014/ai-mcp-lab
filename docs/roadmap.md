@@ -33,7 +33,7 @@
 - [ ] Choose stdio or Streamable HTTP intentionally
 - [ ] Add authentication and authorization where applicable
 - [x] Add bounded provider timeouts and agent execution limits
-- [ ] Add cancellation and rate limits
+- [x] Add cancellation and per-run tool-call budgets (shared time-window rate limiting remains a deployment concern)
 - [x] Add structured logs and basic provider diagnostics
 - [x] Add tool allowlisting and reject malformed model tool arguments
 - [ ] Complete threat-model for prompt injection and untrusted tool output

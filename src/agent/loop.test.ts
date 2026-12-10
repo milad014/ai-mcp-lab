@@ -45,3 +45,28 @@ test("rejects malformed tool arguments without invoking the tool", async () => {
   assert.equal(invoked, false);
   assert.equal(result.answer, "Invalid arguments.");
 });
+
+test("enforces a per-run tool-call rate limit before invoking excess tools", async () => {
+  const provider = scripted([
+    { role: "assistant", content: "", tool_calls: [
+      { id: "c1", type: "function", function: { name: "greet", arguments: '{"name":"A"}' } },
+      { id: "c2", type: "function", function: { name: "greet", arguments: '{"name":"B"}' } },
+    ] },
+  ]);
+  let calls = 0;
+  await assert.rejects(() => runAgentLoop({ provider, tools, question: "two calls", maxToolCalls: 1, callTool: async () => { calls += 1; return {}; } }), /rate limit/);
+  assert.equal(calls, 1);
+});
+
+test("cancels before making a model request", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let requested = false;
+  const provider: ModelProvider = { name: "never", async chat() { requested = true; return { message: { role: "assistant", content: "no" } }; } };
+  await assert.rejects(() => runAgentLoop({ provider, tools, question: "cancel", signal: controller.signal, callTool: async () => ({}) }), /cancelled/);
+  assert.equal(requested, false);
+});
+
+test("validates the per-run tool-call limit", async () => {
+  await assert.rejects(() => runAgentLoop({ provider: scripted([]), tools, question: "x", maxToolCalls: 0, callTool: async () => ({}) }), /maxToolCalls/);
+});

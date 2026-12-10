@@ -102,3 +102,22 @@ test("drops malformed and non-object tool arguments", async () => {
     assert.deepEqual(response.message.tool_calls?.map((call) => call.function.name), ["good"]);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test("forwards caller cancellation to the provider HTTP request", async () => {
+  const originalFetch = globalThis.fetch;
+  let receivedSignal: AbortSignal | null | undefined;
+  globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+    receivedSignal = init?.signal;
+    return await new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    });
+  }) as typeof fetch;
+  const controller = new AbortController();
+  try {
+    const pending = createModelProvider({}).chat({ messages: [{ role: "user", content: "hello" }], tools: [], signal: controller.signal });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.ok(receivedSignal);
+    controller.abort();
+    await assert.rejects(() => pending, /cancelled/);
+  } finally { globalThis.fetch = originalFetch; }
+});
