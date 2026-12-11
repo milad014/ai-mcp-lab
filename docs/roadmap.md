@@ -22,7 +22,7 @@
 - [x] Add interchangeable Ollama and OpenAI-compatible cloud providers
 
 ## Phase 4 — Real integrations
-- [ ] Build a GitHub read-only server
+- [x] Build a GitHub read-only server (public repository metadata and issue listing)
 - [ ] Build a local-files search server with strict path boundaries
 - [ ] Integrate a task or ticket system
 - [x] Connect a local model through an agent runtime (Ollama)

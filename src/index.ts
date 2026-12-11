@@ -2,8 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { analyzeText, buildReviewPrompt } from "./core.js";
+import { getPublicRepository, listPublicIssues } from "./github/public.js";
 
-const server = new McpServer({ name: "ai-mcp-lab", version: "1.3.0" });
+const server = new McpServer({ name: "ai-mcp-lab", version: "1.5.0" });
 
 server.registerTool(
   "greet",
@@ -37,6 +38,47 @@ server.registerTool(
       content: [{ type: "text", text: `Words: ${result.words}; characters: ${result.characters}; lines: ${result.lines}; estimated reading time: ${result.readingTimeMinutes} min.` }],
       structuredContent: { ...result },
     };
+  },
+);
+
+server.registerTool(
+  "github_get_public_repository",
+  {
+    title: "Get public GitHub repository",
+    description: "Read public repository metadata from GitHub. No authentication or write access is used.",
+    inputSchema: {
+      owner: z.string().trim().min(1).max(39).regex(/^[A-Za-z0-9-]+$/u),
+      repo: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9_.-]+$/u),
+    },
+  },
+  async ({ owner, repo }) => {
+    try {
+      const result = await getPublicRepository(owner, repo);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: { ...result } };
+    } catch (error) {
+      return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : "GitHub request failed" }] };
+    }
+  },
+);
+
+server.registerTool(
+  "github_list_public_issues",
+  {
+    title: "List public GitHub issues",
+    description: "List recent public issues (not pull requests) from a GitHub repository. Read-only; maximum 20 items.",
+    inputSchema: {
+      owner: z.string().trim().min(1).max(39).regex(/^[A-Za-z0-9-]+$/u),
+      repo: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9_.-]+$/u),
+      limit: z.number().int().min(1).max(20).default(10),
+    },
+  },
+  async ({ owner, repo, limit }) => {
+    try {
+      const result = await listPublicIssues(owner, repo, limit);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: { issues: result.map((issue) => ({ ...issue })), count: result.length } };
+    } catch (error) {
+      return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : "GitHub request failed" }] };
+    }
   },
 );
 

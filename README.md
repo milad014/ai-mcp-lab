@@ -31,6 +31,8 @@ npm start
 | --- | --- | --- |
 | Tool | `greet` | Basic validated tool input |
 | Tool | `analyze_text` | Zod validation and structured output |
+| Tool | `github_get_public_repository` | Read-only public repository metadata |
+| Tool | `github_list_public_issues` | Read-only public issue listing (excludes pull requests) |
 | Resource | `lab://learning/mcp-basics` | Read-only context with a stable URI |
 | Prompt | `review_code` | Reusable prompt with validated arguments |
 
@@ -56,6 +58,12 @@ npm run agent:check
 The runtime validates provider URLs, bounds provider response payloads, rejects malformed tool-call arguments, and emits structured logs without prompts, tool arguments, or credentials. Agent limits are bounded in code; SIGINT/SIGTERM cancels active provider requests, and AI_MAX_TOOL_CALLS caps tool invocations per run. The provider diagnostic command probes the selected model endpoint.
 
 See .env.example and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud. Restrict model-visible tools with AI_ALLOWED_TOOLS=analyze_text,greet; an empty value exposes all discovered tools.
+
+## Public GitHub integration
+
+The MCP server exposes two read-only GitHub tools. They use the public GitHub REST API without credentials: `github_get_public_repository` and `github_list_public_issues`. The latter returns at most 20 issues and filters pull requests. Requests use a fixed `api.github.com` origin, an 8-second timeout, and bounded response bodies. No repository write, issue creation, or authenticated account access is implemented.
+
+See [`docs/github-readonly.md`](docs/github-readonly.md) for examples and security boundaries.
 
 ## Connect from an MCP client
 
