@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { analyzeText, buildReviewPrompt } from "./core.js";
 import { getPublicRepository, listPublicIssues } from "./github/public.js";
+import { searchLocalFiles } from "./files/search.js";
 
 const server = new McpServer({ name: "ai-mcp-lab", version: "1.5.0" });
 
@@ -78,6 +79,28 @@ server.registerTool(
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: { issues: result.map((issue) => ({ ...issue })), count: result.length } };
     } catch (error) {
       return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : "GitHub request failed" }] };
+    }
+  },
+);
+
+server.registerTool(
+  "search_local_files",
+  {
+    title: "Search local text files",
+    description: "Search readable text files under the explicitly configured LOCAL_FILES_ROOT. Read-only, bounded, and symlinks are skipped.",
+    inputSchema: {
+      query: z.string().trim().min(1).max(200).describe("Literal case-insensitive text to find"),
+      limit: z.number().int().min(1).max(20).default(10),
+    },
+  },
+  async ({ query, limit }) => {
+    try {
+      const root = process.env.LOCAL_FILES_ROOT;
+      if (!root) throw new Error("Local file search is disabled: configure LOCAL_FILES_ROOT explicitly");
+      const result = await searchLocalFiles(root, query, limit);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: { ...result, matches: result.matches.map((match) => ({ ...match })) } };
+    } catch (error) {
+      return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : "Local file search failed" }] };
     }
   },
 );

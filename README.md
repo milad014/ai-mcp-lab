@@ -33,6 +33,7 @@ npm start
 | Tool | `analyze_text` | Zod validation and structured output |
 | Tool | `github_get_public_repository` | Read-only public repository metadata |
 | Tool | `github_list_public_issues` | Read-only public issue listing (excludes pull requests) |
+| Tool | `search_local_files` | Bounded, read-only search under an explicit local root |
 | Resource | `lab://learning/mcp-basics` | Read-only context with a stable URI |
 | Prompt | `review_code` | Reusable prompt with validated arguments |
 
@@ -65,6 +66,16 @@ The MCP server exposes two read-only GitHub tools. They use the public GitHub RE
 
 See [`docs/github-readonly.md`](docs/github-readonly.md) for examples and security boundaries.
 
+## Local files search
+
+Configure a narrow directory explicitly before starting the server:
+
+```bash
+LOCAL_FILES_ROOT=/absolute/path/to/project npm run dev
+```
+
+The tool is disabled without this setting. It skips symlinks, hidden paths, dependency/build directories, and non-allowlisted file types; it enforces scan and result budgets. See [`docs/local-files-search.md`](docs/local-files-search.md) before enabling it.
+
 ## Connect from an MCP client
 
 Example `mcpServers` entry (adjust the absolute path for your machine):
@@ -83,7 +94,7 @@ Example `mcpServers` entry (adjust the absolute path for your machine):
 ## Safety notes
 
 - Tool inputs are validated and bounded; `analyze_text` accepts at most 50,000 characters.
-- The MCP learning server itself has no filesystem or shell tools. The optional AI agent makes outbound requests only to the explicitly selected model provider.
+- The local-files tool is read-only and disabled unless `LOCAL_FILES_ROOT` is explicitly configured. Scope that root narrowly and use OS permissions; it is not an OS sandbox. The optional AI agent makes outbound requests only to the explicitly selected model provider.
 - Treat tool output and resource content as untrusted data in downstream agents.
 - Add authorization and explicit human approval before introducing tools that modify external state.
 

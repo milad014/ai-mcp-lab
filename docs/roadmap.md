@@ -23,7 +23,7 @@
 
 ## Phase 4 — Real integrations
 - [x] Build a GitHub read-only server (public repository metadata and issue listing)
-- [ ] Build a local-files search server with strict path boundaries
+- [x] Build a local-files search server with strict path boundaries (explicit root, symlink skipping, extension and resource budgets)
 - [ ] Integrate a task or ticket system
 - [x] Connect a local model through an agent runtime (Ollama)
 - [x] Add an OpenAI-compatible cloud model adapter
