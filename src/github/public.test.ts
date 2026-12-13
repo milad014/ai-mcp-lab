@@ -50,3 +50,31 @@ test("surfaces GitHub API errors without exposing response bodies wholesale", as
   try { await assert.rejects(() => getPublicRepository("octo", "missing"), /HTTP 404: Not Found/); }
   finally { globalThis.fetch = originalFetch; }
 });
+
+test("supports bounded task filters for state, labels, and assignee", async () => {
+  let requested = "";
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    requested = String(input);
+    return new Response(JSON.stringify([{ number: 9, title: "Fix login", state: "open", labels: [{ name: "bug" }] }]), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const issues = await listPublicIssues("octo", "hello", { limit: 3, state: "open", labels: ["bug", "priority:high"], assignee: "octocat" });
+    const url = new URL(requested);
+    assert.equal(url.searchParams.get("state"), "open");
+    assert.equal(url.searchParams.get("per_page"), "3");
+    assert.equal(url.searchParams.get("labels"), "bug,priority:high");
+    assert.equal(url.searchParams.get("assignee"), "octocat");
+    assert.equal(issues[0]?.number, 9);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("rejects invalid task filters before network access", async () => {
+  let called = false;
+  globalThis.fetch = (async () => { called = true; return new Response("[]", { status: 200 }); }) as typeof fetch;
+  try {
+    await assert.rejects(() => listPublicIssues("octo", "hello", { state: "pending" as "open" }), /state must be/);
+    await assert.rejects(() => listPublicIssues("octo", "hello", { labels: [""] }), /labels must contain/);
+    await assert.rejects(() => listPublicIssues("octo", "hello", { assignee: "../admin" }), /valid GitHub username/);
+    assert.equal(called, false);
+  } finally { globalThis.fetch = originalFetch; }
+});

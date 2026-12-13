@@ -24,7 +24,7 @@
 ## Phase 4 — Real integrations
 - [x] Build a GitHub read-only server (public repository metadata and issue listing)
 - [x] Build a local-files search server with strict path boundaries (explicit root, symlink skipping, extension and resource budgets)
-- [ ] Integrate a task or ticket system
+- [x] Integrate a read-only task/ticket source using filtered GitHub Issues (state, labels, assignee)
 - [x] Connect a local model through an agent runtime (Ollama)
 - [x] Add an OpenAI-compatible cloud model adapter
 - [ ] Build a Telegram assistant backed by approved MCP tools

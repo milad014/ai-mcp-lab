@@ -13,6 +13,13 @@ export interface PublicRepository {
   archived: boolean;
 }
 
+export interface IssueQuery {
+  limit?: number;
+  state?: "open" | "closed" | "all";
+  labels?: string[];
+  assignee?: string;
+}
+
 export interface PublicIssue {
   number: number;
   title: string;
@@ -80,10 +87,25 @@ export async function getPublicRepository(owner: string, repo: string): Promise<
   };
 }
 
-export async function listPublicIssues(owner: string, repo: string, limit = 10): Promise<PublicIssue[]> {
+export async function listPublicIssues(owner: string, repo: string, query: number | IssueQuery = 10): Promise<PublicIssue[]> {
   validateCoordinates(owner, repo);
+  const options: IssueQuery = typeof query === "number" ? { limit: query } : query;
+  const limit = options.limit ?? 10;
+  const state = options.state ?? "all";
   if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw new Error("limit must be an integer between 1 and 20");
-  const value = await githubGet(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=all&per_page=${limit}&sort=updated&direction=desc`);
+  if (!["open", "closed", "all"].includes(state)) throw new Error("state must be open, closed, or all");
+  const labels = options.labels ?? [];
+  if (labels.length > 10 || labels.some((label) => typeof label !== "string" || label.trim().length === 0 || label.length > 50)) {
+    throw new Error("labels must contain at most 10 non-empty values of at most 50 characters each");
+  }
+  const assignee = options.assignee?.trim();
+  if (assignee && (assignee.length > 39 || !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/u.test(assignee))) {
+    throw new Error("assignee must be a valid GitHub username");
+  }
+  const params = new URLSearchParams({ state, per_page: String(limit), sort: "updated", direction: "desc" });
+  if (labels.length) params.set("labels", labels.map((label) => label.trim()).join(","));
+  if (assignee) params.set("assignee", assignee);
+  const value = await githubGet(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?${params.toString()}`);
   if (!Array.isArray(value)) throw new Error("GitHub returned an invalid issues list");
   return value.slice(0, limit).flatMap((item): PublicIssue[] => {
     if (!item || typeof item !== "object") return [];

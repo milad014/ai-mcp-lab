@@ -32,7 +32,7 @@ npm start
 | Tool | `greet` | Basic validated tool input |
 | Tool | `analyze_text` | Zod validation and structured output |
 | Tool | `github_get_public_repository` | Read-only public repository metadata |
-| Tool | `github_list_public_issues` | Read-only public issue listing (excludes pull requests) |
+| Tool | `github_list_public_issues` | Read-only public issue/task listing with state, label and assignee filters (excludes pull requests) |
 | Tool | `search_local_files` | Bounded, read-only search under an explicit local root |
 | Resource | `lab://learning/mcp-basics` | Read-only context with a stable URI |
 | Prompt | `review_code` | Reusable prompt with validated arguments |
@@ -64,7 +64,7 @@ See .env.example and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architect
 
 The MCP server exposes two read-only GitHub tools. They use the public GitHub REST API without credentials: `github_get_public_repository` and `github_list_public_issues`. The latter returns at most 20 issues and filters pull requests. Requests use a fixed `api.github.com` origin, an 8-second timeout, and bounded response bodies. No repository write, issue creation, or authenticated account access is implemented.
 
-See [`docs/github-readonly.md`](docs/github-readonly.md) for examples and security boundaries.
+See [`docs/github-readonly.md`](docs/github-readonly.md) for repository lookup details and [`docs/task-tracker.md`](docs/task-tracker.md) for task filters and security boundaries.
 
 ## Local files search
 

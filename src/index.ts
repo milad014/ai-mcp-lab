@@ -66,16 +66,19 @@ server.registerTool(
   "github_list_public_issues",
   {
     title: "List public GitHub issues",
-    description: "List recent public issues (not pull requests) from a GitHub repository. Read-only; maximum 20 items.",
+    description: "List public GitHub tasks/issues (not pull requests), optionally filtered by state, labels, and assignee. Read-only; maximum 20 items.",
     inputSchema: {
       owner: z.string().trim().min(1).max(39).regex(/^[A-Za-z0-9-]+$/u),
       repo: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9_.-]+$/u),
       limit: z.number().int().min(1).max(20).default(10),
+      state: z.enum(["open", "closed", "all"]).default("all"),
+      labels: z.array(z.string().trim().min(1).max(50)).max(10).default([]),
+      assignee: z.string().trim().min(1).max(39).optional(),
     },
   },
-  async ({ owner, repo, limit }) => {
+  async ({ owner, repo, limit, state, labels, assignee }) => {
     try {
-      const result = await listPublicIssues(owner, repo, limit);
+      const result = await listPublicIssues(owner, repo, { limit, state, labels, assignee });
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: { issues: result.map((issue) => ({ ...issue })), count: result.length } };
     } catch (error) {
       return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : "GitHub request failed" }] };
