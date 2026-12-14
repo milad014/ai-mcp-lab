@@ -60,6 +60,18 @@ The runtime validates provider URLs, bounds provider response payloads, rejects 
 
 See .env.example and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud. Restrict model-visible tools with AI_ALLOWED_TOOLS=analyze_text,greet; an empty value exposes all discovered tools.
 
+## Telegram assistant
+
+Run the optional Telegram polling adapter after configuring a bot token and an explicit chat allowlist:
+
+```bash
+TELEGRAM_BOT_TOKEN=your-bot-token \
+TELEGRAM_ALLOWED_CHAT_IDS=-1001234567890 \
+npm run telegram
+```
+
+The adapter reuses the same provider and MCP agent loop. It only accepts messages from configured numeric chat IDs, ignores bot messages and non-text updates, and exposes a conservative read-only tool allowlist by default. See [`docs/telegram-assistant.md`](docs/telegram-assistant.md) for deployment, configuration and security details.
+
 ## Public GitHub integration
 
 The MCP server exposes two read-only GitHub tools. They use the public GitHub REST API without credentials: `github_get_public_repository` and `github_list_public_issues`. The latter returns at most 20 issues and filters pull requests. Requests use a fixed `api.github.com` origin, an 8-second timeout, and bounded response bodies. No repository write, issue creation, or authenticated account access is implemented.

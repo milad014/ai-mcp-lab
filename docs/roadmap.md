@@ -27,7 +27,7 @@
 - [x] Integrate a read-only task/ticket source using filtered GitHub Issues (state, labels, assignee)
 - [x] Connect a local model through an agent runtime (Ollama)
 - [x] Add an OpenAI-compatible cloud model adapter
-- [ ] Build a Telegram assistant backed by approved MCP tools
+- [x] Build a Telegram polling assistant backed by an explicit chat allowlist and approved read-only MCP tools
 
 ## Phase 5 — Production readiness
 - [ ] Choose stdio or Streamable HTTP intentionally

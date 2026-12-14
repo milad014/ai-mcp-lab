@@ -17,7 +17,8 @@
     "client:demo": "npm run build && node dist/client.js",
     "agent": "npm run build && node dist/agent.js",
     "agent:check": "npm run build && node dist/agent.js --check-provider",
-    "compare": "npm run build && node dist/compare.js"
+    "compare": "npm run build && node dist/compare.js",
+    "telegram": "npm run build && node dist/telegram.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
