@@ -36,7 +36,7 @@
 - [x] Add cancellation and per-run tool-call budgets (shared time-window rate limiting remains a deployment concern)
 - [x] Add structured logs and basic provider diagnostics
 - [x] Add tool allowlisting and reject malformed model tool arguments
-- [ ] Complete threat-model for prompt injection and untrusted tool output
+- [x] Add a prompt-injection threat model, untrusted tool-result envelope, and adversarial agent-loop tests
 - [ ] Require approval for destructive actions
 - [ ] Document deployment and recovery
 

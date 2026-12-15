@@ -107,7 +107,7 @@ Example `mcpServers` entry (adjust the absolute path for your machine):
 
 - Tool inputs are validated and bounded; `analyze_text` accepts at most 50,000 characters.
 - The local-files tool is read-only and disabled unless `LOCAL_FILES_ROOT` is explicitly configured. Scope that root narrowly and use OS permissions; it is not an OS sandbox. The optional AI agent makes outbound requests only to the explicitly selected model provider.
-- Treat tool output and resource content as untrusted data in downstream agents.
+- Treat tool output and resource content as untrusted data in downstream agents. The agent adds an explicit untrusted-data envelope and prompt-injection policy; these are defense-in-depth, not a substitute for server-side authorization or human approval. See [`docs/prompt-injection-threat-model.md`](docs/prompt-injection-threat-model.md).
 - Add authorization and explicit human approval before introducing tools that modify external state.
 
 See [`docs/concepts.md`](docs/concepts.md) and [`docs/roadmap.md`](docs/roadmap.md) for the learning path.
