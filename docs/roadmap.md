@@ -37,7 +37,7 @@
 - [x] Add structured logs and basic provider diagnostics
 - [x] Add tool allowlisting and reject malformed model tool arguments
 - [x] Add a prompt-injection threat model, untrusted tool-result envelope, and adversarial agent-loop tests
-- [ ] Require approval for destructive actions
+- [x] Add an exact-argument, one-time approval gate for explicitly configured sensitive tools (CLI; server-side authorization remains required)
 - [ ] Document deployment and recovery
 
 ## Definition of done

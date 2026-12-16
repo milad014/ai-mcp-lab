@@ -1,6 +1,7 @@
+import { fingerprintToolCall, type ToolApprovalRequest } from "./approval.js";
 import type { AgentTool, ChatMessage, ModelProvider } from "../ai/providers.js";
 export interface AgentLoopEvent { type: "model_request" | "tool_start" | "tool_success" | "tool_error" | "final_answer"; step: number; toolName?: string; detail?: string; }
-export interface AgentLoopOptions { provider: ModelProvider; tools: AgentTool[]; question: string; callTool: (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>; maxToolCalls?: number; signal?: AbortSignal; maxSteps?: number; maxToolResultChars?: number; onEvent?: (event: AgentLoopEvent) => void; }
+export interface AgentLoopOptions { provider: ModelProvider; tools: AgentTool[]; question: string; callTool: (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>; maxToolCalls?: number; signal?: AbortSignal; maxSteps?: number; maxToolResultChars?: number; onEvent?: (event: AgentLoopEvent) => void; approvalRequiredTools?: ReadonlySet<string>; approveToolCall?: (request: ToolApprovalRequest) => Promise<boolean>; }
 export interface AgentLoopResult { answer: string; steps: number; toolCalls: number; }
 export function serializeToolResult(result: unknown, maxChars: number): string {
 
@@ -68,6 +69,18 @@ export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoop
         messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: detail }) });
         options.onEvent?.({ type: "tool_error", step, toolName: name, detail });
         continue;
+      }
+      if (options.approvalRequiredTools?.has(name)) {
+        const request = { toolName: name, argumentFingerprint: fingerprintToolCall(name, args as Record<string, unknown>) };
+        let approved = false;
+        try { approved = await options.approveToolCall?.(request) ?? false; }
+        catch { approved = false; }
+        if (!approved) {
+          const detail = "Tool call denied: explicit, argument-bound approval was not granted";
+          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: detail }) });
+          options.onEvent?.({ type: "tool_error", step, toolName: name, detail: "Approval denied" });
+          continue;
+        }
       }
       options.onEvent?.({ type: "tool_start", step, toolName: name });
       try {

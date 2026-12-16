@@ -56,7 +56,7 @@ npm run compare -- "Count the words in: MCP connects apps to tools."
 npm run agent:check
 ```
 
-The runtime validates provider URLs, bounds provider response payloads, rejects malformed tool-call arguments, and emits structured logs without prompts, tool arguments, or credentials. Agent limits are bounded in code; SIGINT/SIGTERM cancels active provider requests, and AI_MAX_TOOL_CALLS caps tool invocations per run. The provider diagnostic command probes the selected model endpoint.
+The runtime validates provider URLs, bounds provider response payloads, rejects malformed tool-call arguments, and emits structured logs without prompts, tool arguments, or credentials. Configure `AI_APPROVAL_REQUIRED_TOOLS=tool_a,tool_b` to require interactive, one-time approval for selected tools; the CLI binds approval to a fingerprint of the exact tool name and arguments and fails closed if approval is unavailable. Agent limits are bounded in code; SIGINT/SIGTERM cancels active provider requests, and AI_MAX_TOOL_CALLS caps tool invocations per run. The provider diagnostic command probes the selected model endpoint.
 
 See .env.example and [`docs/hybrid-ai-architecture.md`](docs/hybrid-ai-architecture.md) for configuration and architecture. Provider selection is explicit: the app never silently falls back to cloud. Restrict model-visible tools with AI_ALLOWED_TOOLS=analyze_text,greet; an empty value exposes all discovered tools.
 
@@ -107,7 +107,7 @@ Example `mcpServers` entry (adjust the absolute path for your machine):
 
 - Tool inputs are validated and bounded; `analyze_text` accepts at most 50,000 characters.
 - The local-files tool is read-only and disabled unless `LOCAL_FILES_ROOT` is explicitly configured. Scope that root narrowly and use OS permissions; it is not an OS sandbox. The optional AI agent makes outbound requests only to the explicitly selected model provider.
-- Treat tool output and resource content as untrusted data in downstream agents. The agent adds an explicit untrusted-data envelope and prompt-injection policy; these are defense-in-depth, not a substitute for server-side authorization or human approval. See [`docs/prompt-injection-threat-model.md`](docs/prompt-injection-threat-model.md).
-- Add authorization and explicit human approval before introducing tools that modify external state.
+- Treat tool output and resource content as untrusted data in downstream agents. The agent adds an explicit untrusted-data envelope and prompt-injection policy; these are defense-in-depth, not a substitute for server-side authorization or human approval. See [`docs/prompt-injection-threat-model.md`](docs/prompt-injection-threat-model.md) and [`docs/tool-approval.md`](docs/tool-approval.md).
+- Tools listed in `AI_APPROVAL_REQUIRED_TOOLS` require an exact, one-time interactive approval before execution. This is a CLI safeguard, not a substitute for server-side authorization; do not expose write-capable tools to unattended Telegram or other clients.
 
 See [`docs/concepts.md`](docs/concepts.md) and [`docs/roadmap.md`](docs/roadmap.md) for the learning path.

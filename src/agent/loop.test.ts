@@ -103,3 +103,30 @@ test("keeps oversized tool output bounded inside the untrusted envelope", () => 
   assert.ok(envelope.data.length < 150);
   assert.match(envelope.data, /truncated/u);
 });
+
+test("requires explicit approval before invoking configured sensitive tools", async () => {
+  const provider = scripted([
+    { role: "assistant", content: "", tool_calls: [{ id: "approval-1", type: "function", function: { name: "greet", arguments: '{"name":"Milad"}' } }] },
+    { role: "assistant", content: "The operation was not approved." },
+  ]);
+  let invoked = false;
+  let requestedFingerprint = "";
+  const result = await runAgentLoop({
+    provider, tools, question: "Run the action", approvalRequiredTools: new Set(["greet"]),
+    approveToolCall: async (request) => { requestedFingerprint = request.argumentFingerprint; return false; },
+    callTool: async () => { invoked = true; return {}; },
+  });
+  assert.equal(invoked, false);
+  assert.match(requestedFingerprint, /^[a-f0-9]{16}$/u);
+  assert.equal(result.answer, "The operation was not approved.");
+});
+
+test("fails closed when a configured approval tool has no approval handler", async () => {
+  const provider = scripted([
+    { role: "assistant", content: "", tool_calls: [{ id: "approval-2", type: "function", function: { name: "greet", arguments: "{}" } }] },
+    { role: "assistant", content: "Approval unavailable." },
+  ]);
+  let invoked = false;
+  await runAgentLoop({ provider, tools, question: "Run", approvalRequiredTools: new Set(["greet"]), callTool: async () => { invoked = true; return {}; } });
+  assert.equal(invoked, false);
+});
