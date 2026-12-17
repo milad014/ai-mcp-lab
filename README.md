@@ -110,4 +110,8 @@ Example `mcpServers` entry (adjust the absolute path for your machine):
 - Treat tool output and resource content as untrusted data in downstream agents. The agent adds an explicit untrusted-data envelope and prompt-injection policy; these are defense-in-depth, not a substitute for server-side authorization or human approval. See [`docs/prompt-injection-threat-model.md`](docs/prompt-injection-threat-model.md) and [`docs/tool-approval.md`](docs/tool-approval.md).
 - Tools listed in `AI_APPROVAL_REQUIRED_TOOLS` require an exact, one-time interactive approval before execution. This is a CLI safeguard, not a substitute for server-side authorization; do not expose write-capable tools to unattended Telegram or other clients.
 
+## Deployment and recovery
+
+A hardened Linux systemd example for the long-running Telegram adapter, secret-file permissions, upgrades, rollback, journald diagnostics, and recovery is available in [`docs/deployment-recovery.md`](docs/deployment-recovery.md). The stdio MCP server is launched by its host/client and is not a standalone HTTP daemon.
+
 See [`docs/concepts.md`](docs/concepts.md) and [`docs/roadmap.md`](docs/roadmap.md) for the learning path.

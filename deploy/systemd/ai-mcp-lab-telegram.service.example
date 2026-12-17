@@ -1,0 +1,39 @@
+[Unit]
+Description=AI MCP Lab Telegram Assistant
+Documentation=https://github.com/milad014/ai-mcp-lab
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=ai-mcp-lab
+Group=ai-mcp-lab
+WorkingDirectory=/opt/ai-mcp-lab
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/ai-mcp-lab/telegram.env
+ExecStart=/usr/bin/node /opt/ai-mcp-lab/dist/telegram.js
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+
+# Defense in depth: the assistant is read-only and does not need host mutation.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# Logs go to journald; no writable application directory is required.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ai-mcp-lab-telegram
+
+[Install]
+WantedBy=multi-user.target

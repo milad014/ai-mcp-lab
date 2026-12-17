@@ -38,7 +38,7 @@
 - [x] Add tool allowlisting and reject malformed model tool arguments
 - [x] Add a prompt-injection threat model, untrusted tool-result envelope, and adversarial agent-loop tests
 - [x] Add an exact-argument, one-time approval gate for explicitly configured sensitive tools (CLI; server-side authorization remains required)
-- [ ] Document deployment and recovery
+- [x] Document deployment and recovery (hardened systemd example, secret handling, journald operations, upgrades, rollback, and recovery checklist)
 
 ## Definition of done
 Each milestone includes a working implementation, a reproducible check, run instructions, and notes about security and failure cases.
