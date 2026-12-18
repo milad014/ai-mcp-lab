@@ -58,7 +58,9 @@ async function main() {
   }
 }
 
-main().catch((error: unknown) => {
-  console.error("Comparison failed:", error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
+  main().catch((error: unknown) => {
+    console.error("Comparison failed:", error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}

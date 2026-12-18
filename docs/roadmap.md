@@ -1,7 +1,7 @@
 # AI + MCP Learning Roadmap
 
 ## Phase 1 — MCP foundations
-- [ ] Understand Host, Client, Server, and capability negotiation
+- [x] Understand Host, Client, Server, and capability negotiation (in-memory protocol handshake and capability integration tests)
 - [ ] Run the starter stdio server
 - [ ] Inspect tool discovery and invocation
 - [ ] Learn Tools vs Resources vs Prompts

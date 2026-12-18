@@ -13,7 +13,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/**/*.test.ts",
+    "test": "tsx --test 'src/**/*.test.ts' 'src/*.test.ts'",
     "client:demo": "npm run build && node dist/client.js",
     "agent": "npm run build && node dist/agent.js",
     "agent:check": "npm run build && node dist/agent.js --check-provider",

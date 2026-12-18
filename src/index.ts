@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -5,7 +7,8 @@ import { analyzeText, buildReviewPrompt } from "./core.js";
 import { getPublicRepository, listPublicIssues } from "./github/public.js";
 import { searchLocalFiles } from "./files/search.js";
 
-const server = new McpServer({ name: "ai-mcp-lab", version: "1.5.0" });
+export function createMcpServer(): McpServer {
+  const server = new McpServer({ name: "ai-mcp-lab", version: "1.7.0" });
 
 server.registerTool(
   "greet",
@@ -152,12 +155,17 @@ server.registerPrompt(
   }),
 );
 
-async function main() {
-  await server.connect(new StdioServerTransport());
+  return server;
 }
 
-main().catch((error: unknown) => {
-  // stdout is reserved for MCP protocol messages when using stdio.
-  console.error("Failed to start MCP server:", error);
-  process.exitCode = 1;
-});
+async function main() {
+  await createMcpServer().connect(new StdioServerTransport());
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error: unknown) => {
+    // stdout is reserved for MCP protocol messages when using stdio.
+    console.error("Failed to start MCP server:", error);
+    process.exitCode = 1;
+  });
+}
