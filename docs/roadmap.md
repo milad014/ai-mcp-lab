@@ -2,7 +2,7 @@
 
 ## Phase 1 — MCP foundations
 - [x] Understand Host, Client, Server, and capability negotiation (in-memory protocol handshake and capability integration tests)
-- [ ] Run the starter stdio server
+- [x] Run the starter stdio server (subprocess smoke test using the official StdioClientTransport)
 - [ ] Inspect tool discovery and invocation
 - [ ] Learn Tools vs Resources vs Prompts
 

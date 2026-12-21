@@ -18,7 +18,7 @@ This starts an MCP server over **stdio**. It is intended to be launched by an MC
 
 ## Build and verify
 
-The test command includes both root-level and nested tests. `src/protocol.integration.test.ts` uses paired in-memory transports to exercise a real MCP initialize handshake, capability discovery, tool invocation, resource reads, prompt retrieval, and invalid-input handling without network access.
+The test command includes both root-level and nested tests. `src/protocol.integration.test.ts` uses paired in-memory transports to exercise a real MCP initialize handshake, capability discovery, tool invocation, resource reads, prompt retrieval, and invalid-input handling without network access. `src/stdio.integration.test.ts` additionally launches the real stdio server as a child process and verifies initialization, tool discovery, invocation, and clean shutdown. See [`docs/stdio-server.md`](docs/stdio-server.md) for details.
 
 
 ```bash
