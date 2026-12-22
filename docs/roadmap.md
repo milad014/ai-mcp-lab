@@ -3,8 +3,8 @@
 ## Phase 1 — MCP foundations
 - [x] Understand Host, Client, Server, and capability negotiation (in-memory protocol handshake and capability integration tests)
 - [x] Run the starter stdio server (subprocess smoke test using the official StdioClientTransport)
-- [ ] Inspect tool discovery and invocation
-- [ ] Learn Tools vs Resources vs Prompts
+- [x] Inspect tool discovery and invocation (discover tool descriptors and JSON Schema before invoking by the returned name; integration tests cover unknown-tool rejection)
+- [x] Learn Tools vs Resources vs Prompts (capability comparison guide and protocol integration coverage for listing and using each)
 
 ## Phase 2 — Build useful servers
 - [x] Create tools with Zod validation
