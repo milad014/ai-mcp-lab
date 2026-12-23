@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-This starts an MCP server over **stdio**. It is intended to be launched by an MCP host/client, not opened as a normal HTTP website. Keep stdout reserved for protocol messages; write diagnostics to stderr.
+This starts an MCP server over **stdio**. It is intended to be launched by an MCP host/client, not opened as a normal HTTP website. Keep stdout reserved for protocol messages; write diagnostics to stderr. The transport choice is deliberate: see [ADR 0001 — stdio by default](docs/decisions/0001-stdio-default.md).
 
 ## Build and verify
 

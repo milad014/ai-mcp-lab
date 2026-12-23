@@ -30,8 +30,9 @@
 - [x] Build a Telegram polling assistant backed by an explicit chat allowlist and approved read-only MCP tools
 
 ## Phase 5 — Production readiness
-- [ ] Choose stdio or Streamable HTTP intentionally
+- [x] Choose stdio or Streamable HTTP intentionally (ADR 0001 selects stdio for local host-managed execution; HTTP is deferred until its authentication and network threat model are implemented)
 - [ ] Add authentication and authorization where applicable
+- [ ] Implement Streamable HTTP only if a concrete remote-hosting use case justifies the additional attack surface
 - [x] Add bounded provider timeouts and agent execution limits
 - [x] Add cancellation and per-run tool-call budgets (shared time-window rate limiting remains a deployment concern)
 - [x] Add structured logs and basic provider diagnostics
