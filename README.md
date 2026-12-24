@@ -79,6 +79,7 @@ The adapter reuses the same agent loop and conservative read-only tool allowlist
 - Tool inputs are validated and bounded; `analyze_text` accepts at most 50,000 characters.
 - Local file search is disabled unless `LOCAL_FILES_ROOT` is explicitly configured. It is not an OS sandbox.
 - Treat tool output and resource content as untrusted data. Prompt-injection defenses are defense-in-depth, not a substitute for authorization.
+- The shared agent loop enforces exact tool capabilities for trusted local-CLI and allowlisted Telegram-chat principals; see [tool authorization](docs/tool-authorization.md). This is not a remote login system: Telegram group membership is authorized at chat level, and remote HTTP must add real credential verification and server-side authorization.
 - Apply host-side tool allowlists and approval gates. The interactive CLI approval mechanism is not suitable as authorization for unattended clients.
 
 See [concepts](docs/concepts.md) and the [roadmap](docs/roadmap.md) for the learning path.

@@ -1,7 +1,8 @@
 import { fingerprintToolCall, type ToolApprovalRequest } from "./approval.js";
+import { authorizeToolCall, type TrustedPrincipal } from "./authorization.js";
 import type { AgentTool, ChatMessage, ModelProvider } from "../ai/providers.js";
 export interface AgentLoopEvent { type: "model_request" | "tool_start" | "tool_success" | "tool_error" | "final_answer"; step: number; toolName?: string; detail?: string; }
-export interface AgentLoopOptions { provider: ModelProvider; tools: AgentTool[]; question: string; callTool: (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>; maxToolCalls?: number; signal?: AbortSignal; maxSteps?: number; maxToolResultChars?: number; onEvent?: (event: AgentLoopEvent) => void; approvalRequiredTools?: ReadonlySet<string>; approveToolCall?: (request: ToolApprovalRequest) => Promise<boolean>; }
+export interface AgentLoopOptions { principal: TrustedPrincipal; provider: ModelProvider; tools: AgentTool[]; question: string; callTool: (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>; maxToolCalls?: number; signal?: AbortSignal; maxSteps?: number; maxToolResultChars?: number; onEvent?: (event: AgentLoopEvent) => void; approvalRequiredTools?: ReadonlySet<string>; approveToolCall?: (request: ToolApprovalRequest) => Promise<boolean>; }
 export interface AgentLoopResult { answer: string; steps: number; toolCalls: number; }
 export function serializeToolResult(result: unknown, maxChars: number): string {
 
@@ -58,6 +59,12 @@ export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoop
       if (!allowed.has(name)) {
         messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: "Tool is not exposed by the connected MCP server" }) });
         options.onEvent?.({ type: "tool_error", step, toolName: name, detail: "Tool is not exposed" });
+        continue;
+      }
+      const authorization = authorizeToolCall(options.principal, name);
+      if (!authorization.allowed) {
+        messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: "Tool call denied by authorization policy" }) });
+        options.onEvent?.({ type: "tool_error", step, toolName: name, detail: "Authorization denied" });
         continue;
       }
       let args: unknown;

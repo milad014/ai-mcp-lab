@@ -5,6 +5,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { analyzeText } from "./core.js";
 import { createModelProvider, type AgentTool } from "./ai/providers.js";
 import { runAgentLoop } from "./agent/loop.js";
+import { createTrustedPrincipal } from "./agent/authorization.js";
 
 /** A deliberately small, explicit direct dispatcher for the demo's read-only tools. */
 export async function callDirectTool(name: string, args: Record<string, unknown>): Promise<unknown> {
@@ -41,11 +42,12 @@ async function main() {
     console.log("Each path gets a separate model request; latency includes model inference and tool execution.");
 
     const directStart = performance.now();
-    const direct = await runAgentLoop({ provider, tools, question, callTool: callDirectTool });
+    const principal = createTrustedPrincipal("local-compare", "local-cli", tools.map((tool) => tool.name));
+    const direct = await runAgentLoop({ principal, provider, tools, question, callTool: callDirectTool });
     const directMs = performance.now() - directStart;
 
     const mcpStart = performance.now();
-    const mcp = await runAgentLoop({ provider, tools, question, callTool: async (name, args) => client.callTool({ name, arguments: args }) });
+    const mcp = await runAgentLoop({ principal, provider, tools, question, callTool: async (name, args) => client.callTool({ name, arguments: args }) });
     const mcpMs = performance.now() - mcpStart;
 
     console.log("\n=== Direct function calling ===");

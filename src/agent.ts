@@ -6,6 +6,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { createModelProvider, type AgentTool } from "./ai/providers.js";
 import { diagnoseProvider } from "./ai/diagnostics.js";
 import { runAgentLoop } from "./agent/loop.js";
+import { createTrustedPrincipal } from "./agent/authorization.js";
 import { ConsoleAgentLogger } from "./agent/logger.js";
 import { OneTimeApproval, readApprovalRequiredTools, type ToolApprovalRequest } from "./agent/approval.js";
 async function main() {
@@ -50,8 +51,9 @@ async function main() {
         return challenge.consume(response);
       } finally { terminal.close(); }
     };
+    const principal = createTrustedPrincipal("local-cli", "local-cli", tools.map((tool) => tool.name));
     const result = await runAgentLoop({
-      provider, tools, question,
+      principal, provider, tools, question,
       maxSteps: Number(process.env.AI_MAX_STEPS ?? 8),
       maxToolResultChars: Number(process.env.AI_MAX_TOOL_RESULT_CHARS ?? 12000),
       maxToolCalls: Number(process.env.AI_MAX_TOOL_CALLS ?? 20),

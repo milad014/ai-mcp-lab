@@ -31,7 +31,7 @@
 
 ## Phase 5 — Production readiness
 - [x] Choose stdio or Streamable HTTP intentionally (ADR 0001 selects stdio for local host-managed execution; HTTP is deferred until its authentication and network threat model are implemented)
-- [ ] Add authentication and authorization where applicable
+- [x] Add an explicit trusted-principal and exact-capability authorization boundary for local CLI and allowlisted Telegram chats (authentication remains adapter/OS-bound; remote HTTP authentication is not claimed)
 - [ ] Implement Streamable HTTP only if a concrete remote-hosting use case justifies the additional attack surface
 - [x] Add bounded provider timeouts and agent execution limits
 - [x] Add cancellation and per-run tool-call budgets (shared time-window rate limiting remains a deployment concern)

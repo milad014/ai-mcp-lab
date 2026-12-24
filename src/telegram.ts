@@ -3,6 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { createModelProvider, type AgentTool } from "./ai/providers.js";
 import { runAgentLoop } from "./agent/loop.js";
+import { createTrustedPrincipal } from "./agent/authorization.js";
 
 const API_ORIGIN = "https://api.telegram.org";
 const SAFE_DEFAULT_TOOLS = ["analyze_text", "greet", "github_get_public_repository", "github_list_public_issues"];
@@ -109,8 +110,11 @@ async function main() {
           continue;
         }
         try {
+          // The allowlisted Telegram chat is the authenticated principal boundary.
+          // Group chats authorize the chat as a whole, not individual members.
+          const principal = createTrustedPrincipal(`telegram-chat:${chatId}`, "telegram-chat", tools.map((tool) => tool.name));
           const result = await runAgentLoop({
-            provider, tools, question,
+            principal, provider, tools, question,
             maxSteps: 6,
             maxToolCalls: 8,
             maxToolResultChars: 8000,
