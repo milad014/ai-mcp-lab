@@ -25,6 +25,7 @@ npm run typecheck
 npm test
 npm run build
 npm run client:demo
+npm run check:stdio:production
 ```
 
 ## Capabilities

@@ -41,5 +41,8 @@
 - [x] Add an exact-argument, one-time approval gate for explicitly configured sensitive tools (CLI; server-side authorization remains required)
 - [x] Document deployment and recovery (hardened systemd example, secret handling, journald operations, upgrades, rollback, and recovery checklist)
 
+## Transport follow-up
+- [x] Verify the compiled production stdio entrypoint without the development loader (dedicated build-and-smoke command)
+
 ## Definition of done
 Each milestone includes a working implementation, a reproducible check, run instructions, and notes about security and failure cases.

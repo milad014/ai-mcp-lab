@@ -34,3 +34,7 @@ The in-memory protocol tests remain useful for fast protocol-level coverage; thi
 - Do not expose local file search unless `LOCAL_FILES_ROOT` is intentionally configured to a narrow directory. OS permissions remain the security boundary.
 - Treat tool arguments and results as untrusted. Keep tool allowlists and authorization in the host/application layer; stdio transport itself does not authenticate a local process.
 - A passing local subprocess test does not verify a particular desktop host's configuration or OS-specific process behavior. Validate the exact host configuration on each target platform.
+
+## Compiled production acceptance check
+
+Run `npm run check:stdio:production`. This builds the TypeScript entrypoint and launches the compiled JavaScript with Node, using only an explicit production environment. It verifies initialization, discovery, invocation and child shutdown without loading the TSX development loader. It does not prove OS-level network isolation or authenticate the local host; stdio remains a local process boundary, not a remote access mechanism. See [ADR 0001](decisions/0001-stdio-default.md) for the HTTP revisit criteria.
