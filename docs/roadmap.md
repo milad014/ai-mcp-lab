@@ -28,6 +28,7 @@
 - [x] Connect a local model through an agent runtime (Ollama)
 - [x] Add an OpenAI-compatible cloud model adapter
 - [x] Build a Telegram polling assistant backed by an explicit chat allowlist and approved read-only MCP tools
+- [x] Bound Telegram API request duration and preserve graceful shutdown cancellation (long-poll-aware timeout plus bounded send requests)
 
 ## Phase 5 — Production readiness
 - [x] Choose stdio or Streamable HTTP intentionally (ADR 0001 selects stdio for local host-managed execution; HTTP is deferred until its authentication and network threat model are implemented)

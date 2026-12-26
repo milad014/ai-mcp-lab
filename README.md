@@ -66,7 +66,7 @@ Configure a bot token and explicit numeric chat allowlist before running:
 TELEGRAM_BOT_TOKEN=your-bot-token TELEGRAM_ALLOWED_CHAT_IDS=-1001234567890 npm run telegram
 ```
 
-The adapter reuses the same agent loop and conservative read-only tool allowlist. See [Telegram assistant security](docs/telegram-assistant.md).
+The adapter reuses the same agent loop and conservative read-only tool allowlist. Telegram API calls have bounded request timeouts and respect process-shutdown cancellation. See [Telegram assistant security](docs/telegram-assistant.md).
 
 ## Integrations
 

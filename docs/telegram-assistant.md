@@ -36,7 +36,8 @@ Provider settings (`AI_PROVIDER`, Ollama or Cloud variables) are shared with the
 - The adapter does not register webhook endpoints, execute shell commands, or expose tools that mutate external state by default.
 - Incoming text is capped at 8,000 characters; agent steps, tool calls and tool-result sizes are bounded. Outgoing text is chunked to stay below Telegram's message limit.
 - Polling is sequential and the update offset is held in memory. Restarting may replay a small number of updates; the adapter does not persist conversation history or offset.
+- Every Telegram API request has a bounded timeout. `getUpdates` receives the configured long-poll duration plus a 10-second network grace period; send and other API calls are capped at 10 seconds. Process shutdown cancellation is combined with the timeout, so a stalled request cannot keep the adapter alive indefinitely.
 - Telegram and model-provider network requests require outbound HTTPS. Use a dedicated bot, rotate its token if exposed, restrict who can access the allowlisted chat, and run under a least-privilege OS account.
 - Chat allowlisting is not user identity verification inside a group: every participant able to post in an allowed group can send requests. Use a private chat or a separate authorization layer for sensitive workflows.
 
-The automated tests cover configuration validation and message chunking. A live Telegram token and chat are intentionally not required for tests; perform a controlled smoke test in a private test chat before production use.
+The automated tests cover configuration validation, message chunking, and request-timeout calculation. A live Telegram token and chat are intentionally not required for tests; perform a controlled smoke test in a private test chat before production use.

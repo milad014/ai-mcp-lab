@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readTelegramConfig, splitTelegramMessage } from "../telegram.js";
+import { readTelegramConfig, splitTelegramMessage, telegramRequestTimeoutMs } from "../telegram.js";
 
 const validEnv = {
   TELEGRAM_BOT_TOKEN: "123456:abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO",
@@ -33,4 +33,11 @@ test("splits long Telegram messages without dropping content", () => {
   assert.equal(chunks.join(" ").replace(/\s+/gu, " "), input.replace(/\s+/gu, " "));
   assert.deepEqual(splitTelegramMessage(""), ["(empty response)"]);
   assert.throws(() => splitTelegramMessage("x", 5000), /maxLength/);
+});
+
+test("bounds Telegram API requests while allowing the configured long poll to finish", () => {
+  assert.equal(telegramRequestTimeoutMs("sendMessage", { chat_id: 1 }), 10_000);
+  assert.equal(telegramRequestTimeoutMs("getUpdates", { timeout: 20 }), 30_000);
+  assert.throws(() => telegramRequestTimeoutMs("getUpdates", { timeout: 0 }), /between 1 and 20/);
+  assert.throws(() => telegramRequestTimeoutMs("getUpdates", { timeout: 21 }), /between 1 and 20/);
 });

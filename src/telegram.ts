@@ -9,6 +9,8 @@ const API_ORIGIN = "https://api.telegram.org";
 const SAFE_DEFAULT_TOOLS = ["analyze_text", "greet", "github_get_public_repository", "github_list_public_issues"];
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_POLL_SECONDS = 20;
+const DEFAULT_API_TIMEOUT_MS = 10_000;
+const POLL_TIMEOUT_GRACE_MS = 10_000;
 
 interface TelegramUpdate {
   update_id: number;
@@ -51,16 +53,43 @@ export function splitTelegramMessage(message: string, maxLength = MAX_MESSAGE_LE
   return chunks.length ? chunks : ["(empty response)"];
 }
 
+export function telegramRequestTimeoutMs(method: string, body: Record<string, unknown>): number {
+  if (method === "getUpdates") {
+    const pollSeconds = body.timeout;
+    if (!Number.isInteger(pollSeconds) || (pollSeconds as number) < 1 || (pollSeconds as number) > MAX_POLL_SECONDS) {
+      throw new Error("Telegram getUpdates timeout must be an integer between 1 and 20 seconds");
+    }
+    return (pollSeconds as number) * 1000 + POLL_TIMEOUT_GRACE_MS;
+  }
+  return DEFAULT_API_TIMEOUT_MS;
+}
+
 async function telegramRequest<T>(token: string, method: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${API_ORIGIN}/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    signal,
-  });
-  const payload = await response.json() as TelegramApiResponse<T>;
-  if (!response.ok || !payload.ok) throw new Error(`Telegram ${method} failed: ${payload.description ?? response.statusText}`);
-  return payload.result;
+  const timeoutMs = telegramRequestTimeoutMs(method, body);
+  const requestController = new AbortController();
+  const abortFromCaller = () => requestController.abort(signal?.reason);
+  if (signal?.aborted) abortFromCaller();
+  else signal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timeout = setTimeout(() => requestController.abort(new Error(`Telegram ${method} request timed out after ${timeoutMs}ms`)), timeoutMs);
+  try {
+    const response = await fetch(`${API_ORIGIN}/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: requestController.signal,
+    });
+    const payload = await response.json() as TelegramApiResponse<T>;
+    if (!response.ok || !payload.ok) throw new Error(`Telegram ${method} failed: ${payload.description ?? response.statusText}`);
+    return payload.result;
+  } catch (error) {
+    if (requestController.signal.aborted && !signal?.aborted) {
+      throw new Error(`Telegram ${method} request timed out after ${timeoutMs}ms`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
 }
 
 async function main() {
